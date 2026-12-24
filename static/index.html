@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF Library</title>
+  <link rel="stylesheet" href="/static/vendor/pdf_viewer.css">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ───────────── Library sidebar ───────────── -->
+  <aside id="side">
+    <header class="brand">
+      <button class="logo" id="homeBtn" title="Your shelf" aria-label="Back to your shelf">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H16l3 3v13.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5z"/>
+          <path d="M15.5 3v3.5H19"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/>
+        </svg>
+      </button>
+      <div class="brand-text">
+        <h1>Library</h1>
+        <p id="count">Loading…</p>
+      </div>
+      <button id="hideSide" class="icon" title="Hide the sidebar (⌘ \)" aria-label="Hide the sidebar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9.5 5v14"/></svg></button>
+      <button id="themeBtn" class="icon" title="Switch light / dark" aria-label="Switch light or dark theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+    </header>
+
+    <div class="searchwrap">
+      <label class="search">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search your library…" aria-label="Search">
+        <kbd id="slashHint">/</kbd>
+      </label>
+      <div class="modes" role="tablist">
+        <button data-mode="library" class="on" role="tab">Titles &amp; authors</button>
+        <button data-mode="text" role="tab">Inside every PDF</button>
+        <button data-mode="marks" role="tab">Highlights</button>
+      </div>
+    </div>
+
+    <div id="scope">
+      <button id="collBtn" aria-haspopup="true" aria-expanded="false" title="Choose which PDFs to search, or make a collection"></button>
+      <span class="grow"></span>
+      <span id="collPicked" hidden></span>
+      <button id="collOff" class="quiet" hidden>All PDFs</button>
+    </div>
+    <div id="shelf" class="float" role="menu" aria-label="Collections" hidden></div>
+
+    <div class="listbar">
+      <span id="listInfo"></span>
+      <span class="grow"></span>
+      <button id="coversBtn" aria-pressed="true" title="Hide the covers">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="3" width="7" height="10" rx="1"/><path d="M15 5h6M15 10h6M4 18h17"/></svg> Covers</button>
+      <label class="sort" id="sortWrap">Sort
+        <select id="sort">
+          <option value="title">Title</option>
+          <option value="author">Author</option>
+          <option value="year-desc">Year, newest</option>
+          <option value="year-asc">Year, oldest</option>
+          <option value="pages">Longest</option>
+          <option value="added">Recently added</option>
+          <option value="cited">Most cited here</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="indexbar" hidden>
+      <div class="bar"><i id="indexfill"></i></div>
+      <p id="indexmsg"></p>
+    </div>
+
+    <div id="list" tabindex="-1"></div>
+  </aside>
+
+  <!-- ───────────── Reader ───────────── -->
+  <main id="main">
+    <button id="showSide" class="icon" title="Show the sidebar (⌘ \)" aria-label="Show the sidebar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9.5 5v14"/></svg></button>
+    <section id="welcome">
+      <div class="welcome-inner">
+        <h2>Your library</h2>
+        <p class="lede" id="welcomeLede">Everything stays on this computer.</p>
+        <div id="recent"></div>
+        <ul class="tips">
+          <li><kbd>/</kbd> search titles, or the text inside every PDF</li>
+          <li class="old">Search a verse like <b>Isa 27:1</b> or a tablet like <b>KTU 1.5 I</b> to see who discusses it</li>
+          <li>Rest the pointer on a citation, a note number<span class="old">, a verse</span> or a name to see more</li>
+          <li>Drag PDFs into a <b>collection</b>, or fill one with a rule, and search only those</li>
+          <li>Select text, then <kbd>H</kbd> to highlight or <kbd>N</kbd> to add a note</li>
+          <li><kbd>←</kbd> <kbd>→</kbd> turn pages, pinch to zoom, <kbd>⌘F</kbd> find in this PDF</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="viewer" hidden>
+      <header class="vbar">
+        <div class="vtitle">
+          <h2 id="vTitle"></h2>
+          <div class="vsub"><p id="vMeta"></p><button id="aboutBtn" title="Who cites this, and the passages it returns to">About</button></div>
+        </div>
+        <div class="vtools">
+          <div class="find">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+            <input id="findq" type="text" placeholder="Find in this PDF" autocomplete="off" spellcheck="false">
+            <span id="findCount"></span>
+            <button id="findPrev" class="icon sm" title="Previous match (Shift+Enter)">‹</button>
+            <button id="findNext" class="icon sm" title="Next match (Enter)">›</button>
+          </div>
+          <div class="sep"></div>
+          <div class="pager">
+            <button id="prevPage" class="icon sm" title="Previous page">‹</button>
+            <input id="pageNum" type="text" inputmode="numeric" aria-label="Page number">
+            <span id="pageTotal">/ 0</span>
+            <button id="nextPage" class="icon sm" title="Next page">›</button>
+          </div>
+          <div class="sep"></div>
+          <div class="zoom">
+            <button id="zoomOut" class="icon sm" title="Zoom out (⌘ −)" aria-label="Zoom out">−</button>
+            <button id="zoomPct" class="chipbtn pct" title="Actual size (⌘ 1)" aria-label="Zoom level, click for actual size">100%</button>
+            <button id="zoomIn" class="icon sm" title="Zoom in (⌘ +)" aria-label="Zoom in">+</button>
+            <button id="zoomFit" class="chipbtn" title="Fit to window (⌘ 0)">Fit</button>
+          </div>
+          <button id="citeBtn" class="chipbtn web" title="Find this online: DOI, your library, Google Scholar" aria-label="Find this online">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5s1.2-6.1 3.8-8.5z"/></svg><span>Online</span></button>
+          <button id="penBtn" class="icon sm" title="Highlighter (H)" aria-label="Highlighter" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14.5 6.5 12 15 3.5 20.5 9 12 17.5z"/><path d="M6.5 12 5 15.5 8.5 19 12 17.5"/><path class="tip" d="M3 21.5h18" stroke-width="3"/></svg>
+          </button>
+          <button id="nightBtn" class="icon sm" title="Page look" aria-label="Page look: white, paper or night">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+          </button>
+          <button id="revealBtn" class="icon sm" title="Show in Finder">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2.2h8A1.5 1.5 0 0 1 20.5 9.7v7.8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg>
+          </button>
+        </div>
+      </header>
+      <div id="scroller" tabindex="-1"><div id="pages"></div></div>
+      <div id="back" hidden><button id="backBtn" title="Go back (⌘ [)"><span aria-hidden="true">←</span> <span id="backText"></span></button><button id="backClose" aria-label="Dismiss" title="Stay here">×</button></div>
+      <div id="loading" hidden><span class="spin"></span> Opening…</div>
+    </section>
+    <div id="toast" role="status" hidden></div>
+  </main>
+</div>
+<div id="card" class="float" role="dialog" aria-label="Source" hidden></div>
+<div id="collEdit" class="float" role="dialog" aria-label="Collection" hidden></div>
+<div id="about" class="float" role="dialog" aria-label="About this PDF" hidden></div>
+<div id="selbar" class="float" role="toolbar" aria-label="Highlight" hidden></div>
+<div id="markpop" class="float" role="dialog" aria-label="Highlight" hidden></div>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

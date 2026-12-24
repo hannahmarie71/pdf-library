@@ -1,0 +1,13 @@
+build/
+__pycache__/
+.DS_Store
+/data/
+/readscan
+*.db
+*.db-*
+*.pdf
+config.json
+
+# made from a copyrighted dictionary: never share these
+words/ugaritic.tsv
+words/often.tsv
