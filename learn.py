@@ -457,8 +457,10 @@ def main(folder):
     def out(**d):
         print(json.dumps(d), flush=True)
 
+    line = system.lifeline()
+
     def with_parent():                                # the app has quit: stop
-        while sys.stdin.buffer.read(1024):
+        while line.read(1024):
             pass
         os._exit(0)
 

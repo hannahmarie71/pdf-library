@@ -112,9 +112,9 @@ def load_library_arg():
     return opts
 
 
-def quit_with_parent():
+def quit_with_parent(line):
     try:
-        while sys.stdin.buffer.read(1024):
+        while line.read(1024):
             pass
     finally:
         finish()
@@ -601,7 +601,7 @@ class Server(ThreadingHTTPServer):
 def main():
     opts = load_library_arg()
     if opts.watch_stdin:
-        threading.Thread(target=quit_with_parent, daemon=True).start()
+        threading.Thread(target=quit_with_parent, args=(system.lifeline(),), daemon=True).start()
     signal.signal(signal.SIGTERM, finish)
     try:
         indexer.init_db()

@@ -59,6 +59,21 @@ def read_at(f, size, at):
         return f.read(size)
 
 
+def lifeline():
+    """What this program listens to, to hear that the one that started it has gone. On Windows it is moved out of the way first:
+    a new program is given our standard input too, and would freeze on it for as long as we are listening."""
+    if not WINDOWS:
+        return sys.stdin.buffer
+    import ctypes
+    import msvcrt
+    own = os.fdopen(os.dup(0), "rb", 0)
+    nothing = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(nothing, 0)
+    os.close(nothing)
+    ctypes.windll.kernel32.SetStdHandle(ctypes.c_ulong(0xFFFFFFF6), ctypes.c_void_p(msvcrt.get_osfhandle(0)))
+    return own
+
+
 def curl():
     return os.path.join(os.environ.get("SystemRoot", "C:\\Windows"), "System32", "curl.exe") if WINDOWS else "/usr/bin/curl"
 

@@ -621,3 +621,4 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .switches .tag { color: var(--muted); }
 .tag[aria-pressed="true"] i { color: inherit; opacity: .7; }
 .tag[aria-pressed="true"], .tag[aria-pressed="true"]:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+#pageTotal { white-space: nowrap; }
