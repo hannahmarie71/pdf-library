@@ -2,26 +2,37 @@
 
 **For everyone with too many PDFs to keep in their head.** A calm, private reading room for your research library: search inside every article and book at once, see what a citation refers to without losing your page, highlight, take notes, and find out which of your PDFs cite each other.
 
-Everything stays on your Mac. No account, no cloud, no subscription, and your PDFs are never changed.
+Everything stays on your computer. No account, no cloud, no subscription, and your PDFs are never changed.
 
 <a href="https://github.com/hannahmarie71/pdf-library/releases/latest/download/PDF-Library.zip"><img src="docs/download.svg" alt="Download for Mac" height="52"></a>
+<a href="https://github.com/hannahmarie71/pdf-library/releases/latest/download/PDF-Library-Windows.exe"><img src="docs/download-windows.svg" alt="Download for Windows" height="52"></a>
 
-For every Mac, with Apple silicon or Intel, on macOS 13.3 or later. Nothing else to install.
+**Mac:** Apple silicon or Intel, macOS 13.3 or later. **Windows:** 10 or 11, 64-bit. Nothing else to install.
 
-<sub>Tested on an Apple silicon Mac with macOS 26, and the Intel part through Apple's translator. Real Intel Macs and older versions of macOS should work, but haven't been tried yet: if something doesn't, please [say so](https://github.com/hannahmarie71/pdf-library/issues).</sub>
+<sub>Tested on an Apple silicon Mac with macOS 26 and on Windows Server 2025, which is Windows 11 underneath. Real Intel Macs, older versions of macOS and Windows 10 should work, but haven't been tried yet: if something doesn't, please [say so](https://github.com/hannahmarie71/pdf-library/issues).</sub>
 
 ## Opening it the first time
+
+### On a Mac
 
 1. Double-click the downloaded `PDF-Library.zip`, then drag **PDF Library** into your Applications folder.
 2. Open it. macOS will say it can't check the app, because it isn't registered with Apple. Click **Done**.
 3. Open **System Settings › Privacy & Security**, scroll down, and click **Open Anyway** next to PDF Library. You only do this once.
 4. Choose the folder that holds your PDFs. Folders inside it are included. The first reading takes a few minutes, or longer for thousands of PDFs; you can already use it meanwhile.
 
-You can choose another folder later under **File › Choose PDF Folder…**
+### On Windows
+
+1. Open the downloaded `PDF-Library-Windows.exe`. If Windows says it "protected your PC", that is because the app isn't registered with Microsoft: click **More info**, then **Run anyway**. You only do this once.
+2. Click through the installer. It installs for you only and doesn't need an administrator.
+3. Choose the folder that holds your PDFs.
+
+If scans aren't recognised, Windows may lack text recognition for your language: add the language under **Settings › Time & language › Language & region**.
+
+You can choose another folder later under **File › Choose PDF Folder…** The keys below are for a Mac; on Windows, use `Ctrl` instead of `⌘` and `Alt` instead of `⌥`.
 
 ## What it does
 
-- **Search everything:** any word or phrase, in every PDF at once, with the sentence it stands in. Scanned pages are read by your Mac and become searchable too.
+- **Search everything:** any word or phrase, in every PDF at once, with the sentence it stands in. Scanned pages are read by your own computer and become searchable too.
 - **Citations at a glance:** rest the pointer on (Smith 2008) or a note number, and the full reference appears. If you own the cited work, one click opens it.
 - **Who cites whom:** see which of your own PDFs cite the one you are reading.
 - **Collections:** group PDFs by dragging, or by a rule such as “title contains *memory*, after 2010”, and search only those.
@@ -39,7 +50,7 @@ It was made for one scholar's library of about 1,700 PDFs, and written by Claude
 
 - **A word or phrase:** under “Inside every PDF”, type words, or a phrase in “quotation marks”.
 - **With or without accents:** `Zizek` also finds Žižek.
-- **Scans:** the Mac reads the words on scanned pages itself, so they can be searched too.
+- **Scans:** the computer reads the words on scanned pages itself, so they can be searched too.
 
 **Collections**
 
@@ -88,7 +99,7 @@ Hints about these only appear when your library has such books.
 
 ## Where things are kept
 
-All in `~/Library/Application Support/PDF Library/`:
+On a Mac in `~/Library/Application Support/PDF Library/`, on Windows in `%LOCALAPPDATA%\PDF Library\` (removing the program leaves them there):
 
 | File | What it is | Safe to delete? |
 |---|---|---|
@@ -151,6 +162,8 @@ It also runs in a web browser, without building anything: `python3 server.py "~/
 
 `mac/release.py` makes the version for download, with Python and the PDF tools inside.
 
+**Windows:** with the .NET SDK and Inno Setup installed, run `win/build.ps1`. Every change on the `windows` branch is built and tried on a real Windows computer by GitHub; see `win/test/`.
+
 ## Source
 
 | File | Purpose |
@@ -168,8 +181,10 @@ It also runs in a web browser, without building anything: `python3 server.py "~/
 | `covers.py` | Makes the cover pictures |
 | `online.py` | Looks up a DOI when you ask |
 | `sorter.py` | Names new PDFs and copies them into the library |
-| `server.py` | Local server, reachable only from this Mac |
+| `server.py` | Local server, reachable only from this computer |
 | `static/` | Interface (`app.js` reader, `marks.js` highlights, `peek.js` hover cards, `collections.js` collections, `about.js` the About card, `covers.js` covers) and the pdf.js viewer |
+| `system.py` | What differs between a Mac and Windows |
+| `win/` | Windows window and reader for scans, the installer, and its test |
 | `mac/` | Mac app window, icon, reader for scans, `build.sh`, `install.sh` and `release.py` |
 
 To add a name, add a row to the list in `names.py` and raise `VERSION` in `learn.py`; the library is then read again. Rebuild with `./mac/build.sh`, then run `./mac/install.sh`, which waits until the app has been quit.

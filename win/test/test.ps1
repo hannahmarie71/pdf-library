@@ -46,6 +46,14 @@ $env:PDFLIB_PICK = "$work\pdfs"; $env:PDFLIB_SCRIPT = "$t\page.js"
 if ((Get-Content "$seen\answer.json" -Raw -ErrorAction SilentlyContinue) -match '"failed"') { "THE PAGE TEST FAILED"; exit 1 }
 if ($parts -or -not (Test-Path "$seen\answer.json")) { exit 1 }
 
+# 40 PDFs: several are read at the same time
+& "$app\python\python.exe" -B "$t\many.py" "$work\many"
+$env:PDFLIB_DATA = "$work\manydata"; $env:PDFLIB_PICK = "$work\many"; $env:PDFLIB_SCRIPT = "$t\many.js"; Remove-Item "$seen\answer.json"
+$p = Start-Process "$app\PDF Library.exe" -PassThru; if (-not $p.WaitForExit(150000)) { $p.Kill() }
+Get-Content "$seen\answer.json" -Encoding UTF8
+if ((Get-Content "$seen\answer.json" -Raw) -match '"failed"') { "THE TEST WITH 40 PDFS FAILED"; exit 1 }
+$env:PDFLIB_DATA = "$work\data"; $env:PDFLIB_PICK = "$work\pdfs"; $env:PDFLIB_SCRIPT = "$t\page.js"; Set-Content "$seen\answer.json" "{}"
+
 # the installer: put in, start, take out again; the notes stay
 $here = "$env:LOCALAPPDATA\Programs\PDF Library"
 Start-Process "build\PDF-Library-Windows.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait
