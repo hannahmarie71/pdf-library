@@ -78,9 +78,10 @@ sealed class MainWindow : Form
         Text = Program.Title;
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
         AutoScaleMode = AutoScaleMode.Dpi;
-        MinimumSize = new Size(1000, 640);
+        MinimumSize = new Size(880, 560);
         StartPosition = FormStartPosition.CenterScreen;
-        Size = new Size(1440, 920);
+        var room = Screen.PrimaryScreen.WorkingArea;
+        Size = new Size(Math.Min(1440, room.Width * 94 / 100), Math.Min(920, room.Height * 94 / 100));
         RestorePlace();
         Controls.Add(web);
         BuildMenu();

@@ -43,6 +43,7 @@ $p = Start-Process "$app\PDF Library.exe" -PassThru -ArgumentList "`"$work\pdfs\
 $q = Start-Process "$app\PDF Library.exe" -PassThru -ArgumentList "`"$work\pdfs\Cultural Memory and the Archive - Example - 2015.pdf`""; "a second start leaves by itself: " + $q.WaitForExit(8000); Start-Sleep 5; Photo "9-second-file"
 [void]$p.CloseMainWindow(); "closed with the x: " + $p.WaitForExit(15000)
 $env:PDFLIB_PICK = "$work\pdfs"; $env:PDFLIB_SCRIPT = "$t\page.js"
+if ((Get-Content "$seen\answer.json" -Raw -ErrorAction SilentlyContinue) -match '"failed"') { "THE PAGE TEST FAILED"; exit 1 }
 if ($parts -or -not (Test-Path "$seen\answer.json")) { exit 1 }
 
 # the installer: put in, start, take out again; the notes stay

@@ -20,6 +20,7 @@ if WINDOWS:
 
     def _hidden(self, *a, **k):                              # otherwise a black window flashes up for every PDF that is read
         k["creationflags"] = k.get("creationflags", 0) | subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS
+        k.setdefault("stdin", subprocess.DEVNULL)           # sharing ours, which is always being listened to, would freeze the new program
         _start(self, *a, **k)
     subprocess.Popen.__init__ = _hidden
 
