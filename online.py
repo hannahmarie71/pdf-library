@@ -7,6 +7,7 @@ import json
 import subprocess
 import threading
 
+import system
 from refs import norm, sig, toks
 
 ONE = threading.Lock()              # the registry asks for one question at a time
@@ -40,7 +41,7 @@ def find_doi(title, author="", year=""):
     year = str(year)[:4] if str(year)[:4].isdigit() else ""
     if not title:
         return None
-    cmd = ["/usr/bin/curl", "-sS", "--fail", "-m", "20", "--retry", "3", "--retry-delay", "2", "--retry-max-time", "30", "-A", "PDFLibrary/1.0", "-G", "https://api.crossref.org/works",
+    cmd = [system.curl(), "-sS", "--fail", "-m", "20", "--retry", "3", "--retry-delay", "2", "--retry-max-time", "30", "-A", "PDFLibrary/1.0", "-G", "https://api.crossref.org/works",
            "--data-urlencode", "query.bibliographic=" + (title + " " + year).strip(), "--data-urlencode", "rows=6",
            "--data-urlencode", "select=DOI,title,subtitle,author,editor,issued,container-title,type"]
     if author:

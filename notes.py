@@ -18,6 +18,7 @@ import threading
 import time
 import unicodedata
 
+import system
 from indexer import EXTRA_PATH, page_count
 
 COLORS = ("yellow", "green", "blue", "pink", "purple")

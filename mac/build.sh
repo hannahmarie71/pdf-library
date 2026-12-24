@@ -12,7 +12,7 @@ wait $READER
 "$TMP/icon" "$TMP/AppIcon.iconset"
 iconutil -c icns "$TMP/AppIcon.iconset" -o "$APP/Contents/Resources/AppIcon.icns"
 cp mac/Info.plist "$APP/Contents/"
-cp -R server.py groups.py indexer.py learn.py verses.py names.py topics.py roots.py words passages.py scans.py refs.py notes.py online.py covers.py sorter.py static "$APP/Contents/Resources/app/"
+cp -R server.py system.py groups.py indexer.py learn.py verses.py names.py topics.py roots.py words passages.py scans.py refs.py notes.py online.py covers.py sorter.py static "$APP/Contents/Resources/app/"
 xattr -cr "$APP"
 codesign --force --sign - "$APP"
 codesign --verify --strict "$APP" && echo "Built $APP"

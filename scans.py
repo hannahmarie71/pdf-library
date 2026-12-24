@@ -10,10 +10,11 @@ import sqlite3
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
+import system
 import notes
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOOL = os.environ.get("PDFLIB_READSCAN") or os.path.join(HERE, "readscan")
+TOOL = [os.environ.get("PDFLIB_READSCAN") or os.path.join(HERE, "readscan")] + (["--read"] if system.WINDOWS else [])
 CHUNK = 8            # pages handed to the reader at a time
 AT_ONCE = 3
 EMPTY = 40           # a page with fewer letters than this counts as a picture
@@ -72,8 +73,8 @@ def pictures(lib):
 
 def read(path, pages):
     try:
-        out = subprocess.run(["/usr/bin/nice", "-n", "15", TOOL, path] + [str(n) for n in pages],
-                             stdin=subprocess.DEVNULL, capture_output=True, timeout=60 + 20 * len(pages)).stdout.decode("utf-8", "replace")
+        out = subprocess.run(system.quietly(TOOL + [path] + [str(n) for n in pages]),
+                             stdin=subprocess.DEVNULL, capture_output=True, timeout=60 + 20 * len(pages)).stdout.replace(b"\r\n", b"\n").decode("utf-8", "replace")
     except (OSError, subprocess.SubprocessError):
         return []
     found = []
@@ -88,7 +89,7 @@ def read(path, pages):
 
 def fill(folder, lib, say=lambda done, total, title: None, after=lambda: None):
     """Read every scanned page that hasn't been read yet and add its words to the search index."""
-    if not os.path.exists(TOOL):
+    if not os.path.exists(TOOL[0]):
         return 0
     todo = pictures(lib)
     con = connect(folder)

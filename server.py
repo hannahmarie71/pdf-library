@@ -20,6 +20,7 @@ import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import system
 import covers
 import groups
 import indexer
@@ -37,7 +38,8 @@ import verses
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
 CONFIG = os.path.join(HERE, "data", "config.json")
-mimetypes.add_type("text/javascript", ".mjs")
+for end, kind in ((".js", "text/javascript"), (".mjs", "text/javascript"), (".css", "text/css"), (".svg", "image/svg+xml"), (".html", "text/html")):      # Windows may have been told otherwise
+    mimetypes.add_type(kind, end)
 mimetypes.add_type("application/octet-stream", ".bcmap")
 
 LIBRARY = ""
@@ -106,6 +108,7 @@ def load_library_arg():
         LIBRARY, INBOX = (os.path.expanduser(str(saved.get(k) or "")) for k in ("library", "inbox"))
     if not LIBRARY:
         LIBRARY = os.path.expanduser("~/Documents/PDF Library")
+    LIBRARY, INBOX = os.path.normpath(LIBRARY), INBOX and os.path.normpath(INBOX)
     return opts
 
 
@@ -318,7 +321,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             left = length
             while left > 0:
-                chunk = os.pread(f.fileno(), min(1 << 20, left), start + length - left)
+                chunk = system.read_at(f, min(1 << 20, left), start + length - left)
                 if not chunk:
                     break
                 self.wfile.write(chunk)
@@ -544,8 +547,7 @@ class Handler(BaseHTTPRequestHandler):
                 row = None
             if not row:
                 return self.send_error(404)
-            cmd = ["open", "-R", row["path"]] if path.startswith("/api/reveal/") else ["open", row["path"]]
-            subprocess.Popen(cmd)
+            system.show(row["path"], path.startswith("/api/reveal/"))
             return self.send_json({"ok": True})
         self.send_error(404)
 
@@ -592,6 +594,7 @@ def read_library():
 
 class Server(ThreadingHTTPServer):
     request_queue_size = 64
+    allow_reuse_address = not system.WINDOWS                  # there it would let two programs share one port
     daemon_threads = True
 
 

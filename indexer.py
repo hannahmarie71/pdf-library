@@ -14,6 +14,8 @@ import unicodedata
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 
+import system
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.environ.get("PDFLIB_DB") or os.path.join(HERE, "data", "library.db")
 
@@ -128,7 +130,7 @@ def extract_pages(path):
         out = subprocess.run(
             [PDFTOTEXT, "-enc", "UTF-8", path, "-"],
             capture_output=True, timeout=180,
-        ).stdout.decode("utf-8", "replace")
+        ).stdout.replace(b"\r\n", b"\n").decode("utf-8", "replace")
     except Exception:
         return []
     pages = out.split("\f")
@@ -145,7 +147,7 @@ def extract_pages(path):
 def page_count(path):
     try:
         pdfinfo = shutil.which("pdfinfo", path=EXTRA_PATH)
-        out = subprocess.run([pdfinfo, path], capture_output=True, timeout=30).stdout.decode("utf-8", "replace")
+        out = subprocess.run([pdfinfo, path], capture_output=True, timeout=30).stdout.replace(b"\r\n", b"\n").decode("utf-8", "replace")
         m = re.search(r"^Pages:\s+(\d+)", out, re.M)
         return int(m.group(1)) if m else 0
     except Exception:

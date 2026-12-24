@@ -11,6 +11,7 @@ import threading
 import time
 import uuid
 
+import system
 from indexer import EXTRA_PATH
 
 PDFTOPPM = shutil.which("pdftoppm", path=EXTRA_PATH)
@@ -46,7 +47,7 @@ def make(path, out, gently):
     part = os.path.join(os.path.dirname(out), "part-" + uuid.uuid4().hex)
     cmd = [PDFTOPPM, "-f", "1", "-l", "1", "-singlefile", "-cropbox", "-scale-to", "340", "-jpeg", "-jpegopt", "quality=82", path, part]
     try:
-        subprocess.run((["/usr/bin/nice", "-n", "15"] if gently else []) + cmd, stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
+        subprocess.run(system.quietly(cmd) if gently else cmd, stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
     except Exception:
         pass
     try:
@@ -77,7 +78,7 @@ def sizes(path):
     key = (path, st.st_size, st.st_mtime)
     if key in _sizes:
         return _sizes[key]
-    out = subprocess.run([PDFINFO, "-f", "1", "-l", "100000", path], stdin=subprocess.DEVNULL, capture_output=True, timeout=20).stdout.decode("utf-8", "replace")
+    out = subprocess.run([PDFINFO, "-f", "1", "-l", "100000", path], stdin=subprocess.DEVNULL, capture_output=True, timeout=20).stdout.replace(b"\r\n", b"\n").decode("utf-8", "replace")
     turned = {int(n): int(r) % 180 for n, r in re.findall(r"^Page\s+(\d+) rot:\s+(-?\d+)", out, re.M)}
     runs = []
     for n, w, h in re.findall(r"^Page\s+(\d+) size:\s+([\d.]+) x ([\d.]+) pts", out, re.M):

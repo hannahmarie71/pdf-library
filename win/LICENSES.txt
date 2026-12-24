@@ -1,0 +1,19 @@
+PDF Library for Windows carries these programs with it, unchanged:
+
+Python 3.12 (folder "python")
+    Python Software Foundation License, https://docs.python.org/3/license.html; also in python\LICENSE.txt
+    https://www.python.org
+
+Poppler's pdftotext, pdftohtml, pdftoppm and pdfinfo (folder "poppler")
+    GNU General Public License, version 2 or 3: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+    They are separate programs; PDF Library only runs them.
+    Source: https://poppler.freedesktop.org
+    Packed for Windows by https://github.com/oschwartz10612/poppler-windows from https://conda-forge.org, where the
+    libraries beside them come from too (FreeType, Fontconfig, libjpeg-turbo, libpng, libtiff, OpenJPEG, Little CMS,
+    zlib, curl, OpenSSL, Cairo and others), each under its own license; sources: https://github.com/conda-forge
+
+Microsoft Edge WebView2 loader, Copyright (C) Microsoft Corporation
+    BSD-style license: https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.2792.45/License
+
+pdf.js by Mozilla (folder "app\static\vendor"), Apache License 2.0; see PDFJS_LICENSE.txt there
+Hebrew word list: Open Scriptures Hebrew Bible, CC BY 4.0; see README

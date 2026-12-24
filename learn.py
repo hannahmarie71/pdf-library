@@ -23,6 +23,7 @@ import unicodedata
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 
+import system
 import names
 import notes
 import roots
@@ -164,14 +165,14 @@ _lib = None
 
 def _start(path, parent=0):
     global _lib
-    os.nice(10)
+    system.give_way()
     if parent:                                        # never outlive the program that asked
         def watch():
-            while os.getppid() == parent:
+            while system.alive(parent):
                 time.sleep(1)
             os._exit(0)
         threading.Thread(target=watch, daemon=True).start()
-    _lib = sqlite3.connect("file:%s?mode=ro" % path.replace("%", "%25").replace("?", "%3f").replace("#", "%23"), uri=True, timeout=60)
+    _lib = sqlite3.connect(system.db_uri(path), uri=True, timeout=60)
 
 
 def study(job):

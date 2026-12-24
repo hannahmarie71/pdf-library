@@ -18,6 +18,7 @@ import threading
 import time
 import unicodedata
 
+import system
 from indexer import EXTRA_PATH
 
 PDFTOHTML = shutil.which("pdftohtml", path=EXTRA_PATH)
@@ -33,7 +34,7 @@ HEADER = re.compile(r"^(?P<j>[^\d()]{3,110}?),?\s+(?:vol\.?\s*)?(?:(?P<v>\d{1,3}
 
 def run(cmd):
     try:
-        return subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, timeout=60).stdout.decode("utf-8", "replace")
+        return subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, timeout=60).stdout.replace(b"\r\n", b"\n").decode("utf-8", "replace")
     except Exception:
         return ""
 
@@ -627,6 +628,7 @@ def same_text(a, b):
 
 def place(source, library, name):
     """Copy without ever overwriting; the copy is checked before it gets its name."""
+    name = system.safe_name(name[:-4]) + ".pdf"
     base, k, target = name[:-4], 1, os.path.join(library, name)
     while os.path.exists(target):
         k += 1
@@ -636,7 +638,7 @@ def place(source, library, name):
         shutil.copy2(source, part)
         if sha(part) != sha(source):
             raise OSError("the copy didn't match the original")
-        os.link(part, target)                              # fails, rather than overwrites, if the name was just taken
+        (os.rename if system.WINDOWS else os.link)(part, target)      # fails, rather than overwrites, if the name was just taken
     finally:
         if os.path.exists(part):
             os.remove(part)

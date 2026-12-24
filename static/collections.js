@@ -16,6 +16,8 @@ const EXAMPLE = { name: "Ugaritic textbooks", rule: { any: false, if: [
   { f: "title", op: "has", v: "grammar, dictionary, manual, primer, handbook, introduction to, vocabulary" },
   { f: "pages", op: "min", v: 100 }] } };
 
+import { adds, keys } from "/static/keys.js";
+
 export function initCollections(ctx) {
   const { $, esc, fmt, byId, toast, post } = ctx;
   const btn = $("#collBtn"), off = $("#collOff"), took = $("#collPicked"), shelf = $("#shelf"), card = $("#collEdit"), listEl = $("#list");
@@ -71,7 +73,7 @@ export function initCollections(ctx) {
       `<div class="sh new" data-new><button class="sh-n"><span>New collection…</span></button></div>` +
       (drop ? "" : (all.length || !ctx.hasTitle("ugaritic") ? "" : `<div class="sh" data-example><button class="sh-n"><span>Example: ${esc(EXAMPLE.name)}…</span></button></div>`) +
         (gone.length ? `<details><summary>Recently deleted (${fmt(gone.length)})</summary>${gone.map((c) => `<div class="sh" data-gone="${c.id}"><span class="sh-n"><span>${esc(c.name)}</span></span><button class="sh-e">Restore</button></div>`).join("")}</details>` : "") +
-        `<p class="small">Searches stay inside the collection you choose. Drag PDFs from the list to add them; ⌘-click takes several.</p>`);
+        `<p class="small">Searches stay inside the collection you choose. Drag PDFs from the list to add them; ${keys("⌘-click")} takes several.</p>`);
   }
   function openShelf(how, low = false) {
     open = how;
@@ -132,7 +134,7 @@ export function initCollections(ctx) {
     if (out) { e.stopImmediatePropagation(); put(chosen, false, [+out.dataset.out]); return; }
     if (!it) return;
     const id = +it.dataset.id;
-    if (!e.metaKey && !e.shiftKey) return clearPicked();
+    if (!adds(e) && !e.shiftKey) return clearPicked();
     e.preventDefault(); e.stopImmediatePropagation();
     const rows = [...listEl.querySelectorAll(".item")].map((x) => +x.dataset.id), from = rows.indexOf(anchor), to = rows.indexOf(id);
     if (e.shiftKey && from >= 0) for (const x of rows.slice(Math.min(from, to), Math.max(from, to) + 1)) picked.add(x);

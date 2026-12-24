@@ -1,4 +1,5 @@
 import "/static/older.js";
+import { keys } from "/static/keys.js";
 import * as pdfjsLib from "/static/vendor/pdf.min.mjs";
 import { initPeek } from "/static/peek.js";
 import { initMarks } from "/static/marks.js";
@@ -1050,7 +1051,7 @@ $("#findPrev").onclick = () => stepHit(-1);
 /* ───────────────────────── highlights, hover cards ───────────────────────── */
 function toast(text, action = "", run = null, ms = action ? 7000 : 4000) {
   const el = $("#toast");
-  el.innerHTML = `<span>${esc(text)}</span>${action ? `<button>${esc(action)}</button>` : ""}`;
+  el.innerHTML = `<span>${esc(keys(text))}</span>${action ? `<button>${esc(action)}</button>` : ""}`;
   el.hidden = false;
   if (action) el.querySelector("button").onclick = () => { el.hidden = true; run(); };
   clearTimeout(toast.t);

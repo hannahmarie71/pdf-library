@@ -22,6 +22,8 @@ import zlib
 from collections import Counter, defaultdict
 from statistics import median
 
+import system
+
 VERSION = 6
 EXTRA_PATH = os.pathsep.join(p for p in (os.environ.get("PDFLIB_TOOLS"), "/opt/homebrew/bin", "/usr/local/bin", os.environ.get("PATH")) if p)      # the app's own tools first
 PDFTOTEXT = shutil.which("pdftotext", path=EXTRA_PATH)
@@ -105,7 +107,7 @@ WORD = re.compile(r'<word xMin="([\d.-]+)" yMin="([\d.-]+)" xMax="([\d.-]+)" yMa
 
 
 def read_pages(path):
-    out = subprocess.run([PDFTOTEXT, "-bbox-layout", "-cropbox", "-enc", "UTF-8", path, "-"], capture_output=True, timeout=240).stdout.decode("utf-8", "replace")
+    out = subprocess.run([PDFTOTEXT, "-bbox-layout", "-cropbox", "-enc", "UTF-8", path, "-"], capture_output=True, timeout=240).stdout.replace(b"\r\n", b"\n").decode("utf-8", "replace")
     pages, line = [], None
     for raw in out.split("\n"):
         s = raw.lstrip()
@@ -1042,7 +1044,7 @@ def for_file(path, folder):
             if wanted != path:
                 raise Superseded()
             try:
-                out = subprocess.run(["/usr/bin/nice", "-n", "5", sys.executable, os.path.abspath(__file__), path], capture_output=True, timeout=120)
+                out = subprocess.run(system.quietly([sys.executable, os.path.abspath(__file__), path], 5), capture_output=True, timeout=120)
                 if out.returncode:
                     raise RuntimeError(out.stderr.decode("utf-8", "replace")[-400:])
                 data = json.loads(out.stdout)
