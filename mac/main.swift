@@ -93,7 +93,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     @discardableResult func startServer() -> Bool {
         server = Process(); serverInput = Pipe()
         let app = Bundle.main.resourceURL!.appendingPathComponent("app")
-        let own = Bundle.main.resourceURL!.appendingPathComponent("tools")      // the downloaded app carries Python and the PDF tools with it
+        #if arch(arm64)
+        let own = Bundle.main.resourceURL!.appendingPathComponent("tools-arm64")      // the downloaded app carries Python and the PDF tools with it
+        #else
+        let own = Bundle.main.resourceURL!.appendingPathComponent("tools-x86_64")
+        #endif
         let python = own.appendingPathComponent("bin/python3"), carried = FileManager.default.isExecutableFile(atPath: python.path)
         server.executableURL = carried ? python : URL(fileURLWithPath: "/usr/bin/python3")
         server.arguments = [app.appendingPathComponent("server.py").path, "--port", "\(port)", "--data", data.path, "--no-browser", "--watch-stdin"]

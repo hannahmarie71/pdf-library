@@ -4,8 +4,8 @@ set -e
 cd "$(dirname "$0")/.."
 APP="build/PDF Library.app"; TMP="$(mktemp -d)"
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/app" "$TMP/AppIcon.iconset"
-swiftc -O -swift-version 5 -target "$(uname -m)-apple-macos15.0" mac/main.swift -o "$APP/Contents/MacOS/PDFLibrary" & MAIN=$!
-swiftc -O -swift-version 5 -target "$(uname -m)-apple-macos15.0" mac/readscan.swift -o "$APP/Contents/Resources/app/readscan" & READER=$!
+swiftc -O -swift-version 5 -target "$(uname -m)-apple-macos13.3" mac/main.swift -o "$APP/Contents/MacOS/PDFLibrary" & MAIN=$!
+swiftc -O -swift-version 5 -target "$(uname -m)-apple-macos13.3" mac/readscan.swift -o "$APP/Contents/Resources/app/readscan" & READER=$!
 swiftc -swift-version 5 mac/icon.swift -o "$TMP/icon"
 wait $MAIN
 wait $READER

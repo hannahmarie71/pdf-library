@@ -6,7 +6,9 @@ Everything stays on your Mac. No account, no cloud, no subscription, and your PD
 
 <a href="https://github.com/hannahmarie71/pdf-library/releases/latest/download/PDF-Library.zip"><img src="docs/download.svg" alt="Download for Mac" height="52"></a>
 
-For Macs with Apple silicon (M1 or newer) and macOS 15 or later. Nothing else to install.
+For every Mac, with Apple silicon or Intel, on macOS 13.3 or later. Nothing else to install.
+
+<sub>Tested on an Apple silicon Mac with macOS 26, and the Intel part through Apple's translator. Real Intel Macs and older versions of macOS should work, but haven't been tried yet: if something doesn't, please [say so](https://github.com/hannahmarie71/pdf-library/issues).</sub>
 
 ## Opening it the first time
 
@@ -180,7 +182,7 @@ To add a name, add a row to the list in `names.py` and raise `VERSION` in `learn
 **Other people's work in this repository**
 
 - `static/vendor/`: [pdf.js](https://github.com/mozilla/pdf.js) by Mozilla (Apache License 2.0, in `PDFJS_LICENSE.txt`), with the character maps and fonts that come with it; their licenses are in the same folders.
-- **In the download only:** Python, and the PDF tools from [Poppler](https://poppler.freedesktop.org) (GNU GPL), which run as separate programs. `PDF Library.app/Contents/Resources/tools/LICENSES` lists everything, with its license and source.
+- **In the download only:** Python, and the PDF tools from [Poppler](https://poppler.freedesktop.org) (GNU GPL), which run as separate programs. `PDF Library.app/Contents/Resources/tools-arm64/LICENSES` (and `tools-x86_64`) lists everything, with its license and source.
 
 ## License
 

@@ -1,10 +1,11 @@
+import "/static/older.js";
 import * as pdfjsLib from "/static/vendor/pdf.min.mjs";
 import { initPeek } from "/static/peek.js";
 import { initMarks } from "/static/marks.js";
 import { initCovers } from "/static/covers.js";
 import { initAbout } from "/static/about.js";
 import { initCollections } from "/static/collections.js";
-pdfjsLib.GlobalWorkerOptions.workerSrc = "/static/vendor/pdf.worker.min.mjs";
+pdfjsLib.GlobalWorkerOptions.workerSrc = "/static/worker.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
