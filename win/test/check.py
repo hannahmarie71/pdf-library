@@ -38,5 +38,7 @@ found = scans.read(os.path.join(pdfs, next(n for n in names if "Letter" in n)), 
 words = " ".join(l[0] for l in found[0][1]) if found else ""
 check("Windows reads a scan", "lighthouse" in words.lower(), words[:90])
 check("curl is there", os.path.exists(system.curl()))
+r = refs.for_file(os.path.join(pdfs, next(n for n in names if "Memory" in n)), D)
+check("citations in an article", len([e for e in r["entries"] if e]) >= 10 and len(r["pages"]) > 0, "%d works, on %d pages" % (len(r["entries"]), len(r["pages"])))
 print("%d failed" % bad)
 sys.exit(1 if bad else 0)

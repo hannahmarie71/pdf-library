@@ -16,6 +16,12 @@ Move-Item "$work\a.pdf" "$work\pdfs\Cultural Memory and the Archive - Example - 
 Move-Item "$work\b.pdf" "$work\pdfs\$king"
 Move-Item "$work\c.pdf" "$work\pdfs\A Letter from the Harbour - Keeper - 1920.pdf"
 
+New-Item -ItemType Directory "$seen\pdfs" | Out-Null; Copy-Item "$work\pdfs\*" "$seen\pdfs"
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+function Photo($name) {
+  $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+  $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $i.Save("$seen\$name.png"); $g.Dispose(); $i.Dispose()
+}
 $env:PYTHONUTF8 = "1"; $env:PDFLIB_TOOLS = "$app\poppler"; $env:PDFLIB_READSCAN = "$app\PDF Library.exe"
 & "$app\python\python.exe" -B "$t\check.py" "$app\app" "$work\pdfs"; $parts = $LASTEXITCODE
 
@@ -27,6 +33,16 @@ Start-Sleep 2
 "left running: " + (@(Get-Process python -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$app*" }).Count)
 Get-ChildItem "$work\data" -Recurse -File | Where-Object { $_.FullName -notlike "*\browser\*" } | ForEach-Object { "{0,9} {1}" -f $_.Length, $_.FullName.Substring($work.Length) }
 Get-Content "$work\data\config.json"
+# a stranger's very first start: is the folder question there?
+$env:PDFLIB_DATA = "$work\first"; Remove-Item Env:PDFLIB_PICK, Env:PDFLIB_SCRIPT
+$p = Start-Process "$app\PDF Library.exe" -PassThru; Start-Sleep 9; Photo "7-first-start"; $p.Kill(); Start-Sleep 2
+"left running after being ended: " + (@(Get-Process python -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$app*" }).Count)
+# the same library again without a script, as a person sees it; then closed like a person does
+$env:PDFLIB_DATA = "$work\data"
+$p = Start-Process "$app\PDF Library.exe" -PassThru -ArgumentList "`"$work\pdfs\$king`""; Start-Sleep 12; Photo "8-window"
+$q = Start-Process "$app\PDF Library.exe" -PassThru -ArgumentList "`"$work\pdfs\Cultural Memory and the Archive - Example - 2015.pdf`""; "a second start leaves by itself: " + $q.WaitForExit(8000); Start-Sleep 5; Photo "9-second-file"
+[void]$p.CloseMainWindow(); "closed with the x: " + $p.WaitForExit(15000)
+$env:PDFLIB_PICK = "$work\pdfs"; $env:PDFLIB_SCRIPT = "$t\page.js"
 if ($parts -or -not (Test-Path "$seen\answer.json")) { exit 1 }
 
 # the installer: put in, start, take out again; the notes stay

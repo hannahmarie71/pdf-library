@@ -146,7 +146,7 @@ def start(folder):
                 part = src + ".part"
                 shutil.copyfile(good, part)
                 os.replace(part, src)
-                notice = "Your highlights file was missing or damaged. It was restored from the backup of %s." % time.strftime("%B %-d, %-I:%M %p", time.localtime(os.path.getmtime(good)))
+                notice = "Your highlights file was missing or damaged. It was restored from the backup of %s." % re.sub(r"(?<= )0", "", time.strftime("%B %d, %I:%M %p", time.localtime(os.path.getmtime(good))))
         else:
             latest(folder)
 
