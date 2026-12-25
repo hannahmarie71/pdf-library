@@ -2,7 +2,7 @@
 [Setup]
 AppId={{6E0B4C0E-7D3B-4B8E-9C55-3A1F0B7C2D11}
 AppName=PDF Library
-AppVersion=1.2
+AppVersion=1.3
 AppPublisher=PDF Library
 AppPublisherURL=https://github.com/hannahmarie71/pdf-library
 DefaultDirName={localappdata}\Programs\PDF Library

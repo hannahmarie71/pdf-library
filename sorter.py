@@ -660,8 +660,8 @@ def sort_new(inbox, library, data, dry=False):
                 old = before.get(p)
                 if old and old[0] == st.st_size and abs(old[1] - st.st_mtime) < 1 and old[2] in done:
                     continue
-                if time.time() - max(st.st_mtime, st.st_ctime) < 4 and not dry:
-                    continue                               # perhaps still being copied in; next round
+                if any(0 <= time.time() - t < 4 for t in (st.st_mtime, st.st_ctime)) and not dry:
+                    continue                               # perhaps still being copied in; next round. (A date in the future says nothing: some PDFs from a zip have one)
                 todo.append((p, st))
             if not todo:
                 return []
